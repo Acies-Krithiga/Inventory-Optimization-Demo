@@ -50,7 +50,14 @@ for _, row in lead_time_df.iterrows():
 
     from_key = f"{from_code[0]}_{from_code[1]}"
     to_key = f"{to_code[0]}_{to_code[1]}"
-    LEAD_TIME1[(from_key, to_key)] = _get_col(row, 'Lead_Time', 'Lead Time', 'LeadTime')
+    LEAD_TIME1[(from_key, to_key)] = _get_col(
+        row,
+        'Lead_Time',
+        'Lead Time',
+        'LeadTime',
+        'Lead_Time_(Days)',
+        'Lead Time (Days)',
+    )
 
 
 
