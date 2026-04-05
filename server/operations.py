@@ -1,0 +1,36 @@
+from math import floor, sqrt
+
+try:
+    from stockpyl.eoq import economic_order_quantity as _economic_order_quantity
+except Exception:
+    _economic_order_quantity = None
+
+class operations:
+    def EOQ(ordering_cost,holding_cost,demand):
+        if _economic_order_quantity is not None:
+            try:
+                eoq, _ = _economic_order_quantity(ordering_cost, holding_cost, demand)
+                return eoq
+            except Exception:
+                pass
+        if holding_cost <= 0 or ordering_cost < 0 or demand < 0:
+            return 0
+        return sqrt(2 * (demand * ordering_cost) / holding_cost)
+    def eoq_manual(ordering_cost,holding_cost,demand):
+        eoq=sqrt(2*(demand*ordering_cost)/holding_cost)
+        return eoq
+    def cycle_time(eoq,demand):
+        return eoq/demand
+    def cycle_time_month_to_days(cycle_time):
+        return cycle_time*30
+    def cycle_time_days_to_hrs(cycle_time):
+        return cycle_time*24
+    def full_cycle_in_lead_time(lead_time,cycle_time):
+        return floor(lead_time/cycle_time)
+    def effective_lead_time(lead_time,full_cycle_in_lead_time,cycle_time):
+        return lead_time-(full_cycle_in_lead_time*cycle_time)
+    def reorder_point(demand,effective_lead_time):
+        return demand*effective_lead_time   
+    def safety_stock(z_score,lead_time,std_demand):
+        return z_score*(sqrt(lead_time))*std_demand
+    
