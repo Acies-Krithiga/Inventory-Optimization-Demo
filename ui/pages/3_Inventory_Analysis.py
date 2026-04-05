@@ -11,6 +11,11 @@ import os
 import math
 from utils.ui_style import apply_base_style
 
+# --- Fallback: load merged data from shared_data if session is missing ---
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SHARED_DIR = os.path.join(BASE_DIR, "..", "..", "shared_data")
+MERGED_PATH = os.path.join(SHARED_DIR, "merged_data.xlsx")
+
 # --- Page Setup ---
 st.set_page_config(page_title="Unified Inventory Dashboard", layout="wide")
 apply_base_style()
@@ -41,10 +46,18 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- Load Session Data ---
+# --- Load Session Data (or fallback to saved merged file) ---
 if "merged_df" not in st.session_state:
-    st.warning("Please upload and submit your data in the Upload tab.")
-    st.stop()
+    if os.path.exists(MERGED_PATH):
+        try:
+            st.session_state["merged_df"] = pd.read_excel(MERGED_PATH)
+        except Exception as e:
+            st.warning("Please upload and submit your data in the Upload tab.")
+            st.error(f"Could not load saved merged data: {e}")
+            st.stop()
+    else:
+        st.warning("Please upload and submit your data in the Upload tab.")
+        st.stop()
 
 df = st.session_state["merged_df"].copy()
 df.columns = df.columns.str.strip()
