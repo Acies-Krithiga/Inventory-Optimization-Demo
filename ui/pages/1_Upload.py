@@ -82,6 +82,13 @@ def auto_map_column(source_columns, expected_variants):
             return matched_columns[0]
     return None
 
+def fill_numeric_nas_only(df, fill_value=0):
+    """Fill NaNs only in numeric columns to avoid invalid datetime fills."""
+    numeric_cols = df.select_dtypes(include=["number"]).columns
+    if len(numeric_cols) > 0:
+        df[numeric_cols] = df[numeric_cols].fillna(fill_value)
+    return df
+
 
 # ------------------- UI HEADER -------------------
 title_col, button_col = st.columns([0.75, 0.25])
@@ -168,7 +175,7 @@ with button_col:
                     .merge(latest_order_dates_df, on="SKU ID", how="left")
                     .merge(median_order_interval_df, on="SKU ID", how="left")
                 )
-                inventory_orders_df.fillna(0, inplace=True)
+                fill_numeric_nas_only(inventory_orders_df, fill_value=0)
                 st.session_state["merged_df"] = inventory_orders_df
 
             except Exception as e:
@@ -250,7 +257,7 @@ if st.session_state.upload_status["Orders"] and st.session_state.upload_status["
                 .merge(latest_order_dates_df, on="SKU ID", how="left")
                 .merge(median_order_interval_df, on="SKU ID", how="left")
             )
-            inventory_orders_df.fillna(0, inplace=True)
+            fill_numeric_nas_only(inventory_orders_df, fill_value=0)
 
             # Save for pipeline
             merged_dataset_path = os.path.join(SHARED_DIR, "merged_data.xlsx")
