@@ -318,7 +318,7 @@ if all([st.session_state.upload_status[k] for k in ["Demand Forecast", "Lead Tim
                 run_meio_pipeline()
                 end = time.time()
                 st.success("Optimized Engine executed successfully.")
-                st.info(f"{end-start:.2f}")
+                # st.info(f"{end-start:.2f}")
                 st.session_state.engine_run = True
             except Exception as e:
                 st.error("❌ Optimized Engine failed.")
